@@ -761,3 +761,67 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
   '防控状态': '风险防控样例3',
   '备注说明': '风险防控样例3'}]
 }
+
+SEED_ROWS.setdefault("relic_registry", []).append({
+    'id': 4, 'status': '已登记', 'pending': False, 'abnormal': False,
+    '文物名称': '纸本修复研究文物', '年代': '清代', '材质': '纸本',
+    '出土地点': '馆藏移交', '收藏单位': '文物保护中心', '文物级别': '三级文物',
+    '登记日期': '2026-10-08', '备注说明': '纸本修复研究对象'})
+
+SEED_ROWS["research"].append({
+    'id': 4, 'status': '已结题', 'pending': False, 'abnormal': False,
+    '研究课题': '纸本修复释读研究', '研究文物': '纸本修复研究文物',
+    '研究人员': '修复师甲', '研究方法': '纸本修复工艺释读',
+    '起止日期': '2026-06-01 至 2026-11-15', '发表情况': '已发表',
+    '研究状态': '已结题待归档',
+    '备注说明': '结题申请附带片段 A、片段 B 两份独立附件，需生成释读证据包供档案员收件核对'})
+
+SEED_ROWS["archive_doc"].extend([
+    {'id': 4, 'status': '已归档', 'pending': False, 'abnormal': False,
+     '档案编号': 'ARCH-1001', '档案类型': '影印图页', '关联文物': '纸本修复研究文物',
+     '编制日期': '2026-10-10', '保存期限': '长期', '归档人员': '档案员乙',
+     '档案状态': '已归档', '归档留存': '允许', '图页位置': '第 12 页下栏',
+     '采样编号': 'FB-2026-014', '备注说明': '片段 B：采样编号曾于收件期间更正'},
+    {'id': 5, 'status': '已归档', 'pending': False, 'abnormal': False,
+     '档案编号': 'ARCH-1002', '档案类型': '采样记录', '关联文物': '纸本修复研究文物',
+     '编制日期': '2026-10-11', '保存期限': '长期', '归档人员': '档案员乙',
+     '档案状态': '已归档', '归档留存': '允许', '图页位置': '第 8 页上栏',
+     '采样编号': 'FA-2026-007', '备注说明': '片段 A：已核对'},
+    {'id': 6, 'status': '已归档', 'pending': False, 'abnormal': False,
+     '档案编号': 'ARCH-1003', '档案类型': '修复记录', '关联文物': '另件待展文物',
+     '编制日期': '2026-10-12', '保存期限': '长期', '归档人员': '档案员丙',
+     '档案状态': '已归档', '归档留存': '允许', '图页位置': '第 3 页',
+     '采样编号': 'FX-2026-001', '备注说明': '另件文物的档案，不得随本研究证据包下载'},
+    {'id': 7, 'status': '已归档', 'pending': False, 'abnormal': False,
+     '档案编号': 'ARCH-1004', '档案类型': '内部讨论稿', '关联文物': '纸本修复研究文物',
+     '编制日期': '2026-10-13', '保存期限': '短期', '归档人员': '档案员乙',
+     '档案状态': '已归档', '归档留存': '禁止', '图页位置': '第 20 页',
+     '采样编号': 'FD-2026-002', '备注说明': '未获归档留存批准，不得放进证据包'},
+])
+
+# 释读证据包内部台账：引用关系、回执、冲突、交付凭据、上传记录、更正记录
+SEED_ROWS["_evidence_citation"] = [
+    {'id': 1, 'research_id': 4, 'attachment_key': 'B-1', 'segment': '片段 B',
+     'archive_id': 4, 'verified': False, 'required': True,
+     'note': '采样编号 FB-2026-014 原记录为 FB-2025-914，收件期间更正'},
+    {'id': 2, 'research_id': 4, 'attachment_key': 'B-2', 'segment': '片段 B',
+     'archive_id': 5, 'verified': True, 'required': True,
+     'note': '片段 B 对照页，已核对'},
+    {'id': 3, 'research_id': 4, 'attachment_key': 'A-1', 'segment': '片段 A',
+     'archive_id': 6, 'verified': True, 'required': False,
+     'note': '早期误引的另件文物档案，不在收件范围'},
+    {'id': 4, 'research_id': 4, 'attachment_key': 'A-2', 'segment': '片段 A',
+     'archive_id': 7, 'verified': True, 'required': False,
+     'note': '引用时未获归档留存批准，可重新生成交付凭据'},
+]
+SEED_ROWS["_evidence_receipt"] = []
+SEED_ROWS["_evidence_conflict"] = []
+SEED_ROWS["_evidence_credential"] = []
+SEED_ROWS["_evidence_package"] = []
+SEED_ROWS["_evidence_correction"] = []
+
+# 证据包内部台账不对外展示，也不参与运营概览统计
+INTERNAL_MODULES = {
+    "_evidence_citation", "_evidence_receipt", "_evidence_conflict",
+    "_evidence_credential", "_evidence_package", "_evidence_correction",
+}

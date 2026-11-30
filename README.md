@@ -77,3 +77,27 @@ npm run dev
 - 后端各业务模块位于 `backend/app/services/`，业务字段及动作由各服务声明。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+
+## 释读证据包
+
+研究课题结题时，按引用关系把本研究实际引用、且允许归档留存的档案打包成可下载的证据包，
+供档案员持包核对并受理本次研究材料。实现在 `backend/app/services/evidence.py`，路由挂在 `/api/evidence`。
+
+| 接口 | 说明 |
+| --- | --- |
+| `GET /api/evidence/research/{id}/package` | 下载 zip 证据包：`manifest.json` + `files/*.json` |
+| `GET /api/evidence/research/{id}/manifest` | 预览清单，不下载文件 |
+| `GET /api/evidence/research/{id}/scope` | 研究维度收件范围：已核收、冲突、待补 |
+| `GET /api/evidence/archive/{id}/scope` | 档案维度反查引用它的研究与收件状态 |
+| `POST /api/evidence/research/{id}/receive` | 上传同一包或补正版（请求体直接是 zip/JSON） |
+| `POST /api/evidence/archive/{id}/correct` | 更正图页位置/采样编号 |
+| `POST /api/evidence/research/{id}/credentials` | 为无合规来源的附件重新生成交付凭据 |
+
+约束：
+
+- 包内只放实际引用、归档留存为「允许」、且关联文物与本研究一致的档案；另件文物、未留存批准的档案不出包。
+- 每项附件在同一研究下只正式受理一次，并发上传由进程内锁串行化；重复上传沿用原回执。
+- 回执冻结受理当时的图页位置与采样编号，档案事后更正不改写旧回执，只标记为已后改。
+- 受理结果回写研究课题的「研究待办」「待补引用」「证据包收件状态」字段。
+- 演示数据：研究 4「纸本修复释读研究」，片段 A/B 两份附件，档案 4（片段 B，采样编号曾更正）、
+  档案 5（片段 A，已核对）、档案 6（另件文物）、档案 7（未获归档留存）。
